@@ -2442,7 +2442,7 @@
           *ngIf="prescriptionPreviewUrl && !isLoadingPrescriptionPreview && isImagePrescription"
           class="report-overlay-image"
           [src]="prescriptionPreviewUrl"
-          [alt]="activePrescription?.fileName || activePrescription?.title || 'Prescription image'"
+          [alt]="activePrescription.fileName || activePrescription.title || 'Prescription image'"
         />
         <iframe
           *ngIf="prescriptionPreviewUrl && !isLoadingPrescriptionPreview && activePrescription?.docType !== 'video' && !isImagePrescription"

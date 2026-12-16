@@ -38,7 +38,23 @@ If either source appears stale or contradicts what you observe in the live code,
 
 ---
 
-## UI/UX SKILL — USE `ui-ux-pro-max`
+## UI/UX SKILLS
+
+### Choose the lead skill in `AGENTS.md` first
+
+`AGENTS.md` (repo root) says which design tool leads each kind of UI task, how to use it in this Angular app, and which checks to run. Read its "UI work" section before any UI work.
+
+| Tool | Use it for |
+| --- | --- |
+| Hallmark (`hallmark`) | Designing new pages and app screens |
+| unslop (`unslop:unslop`) | Improving existing screens |
+| 21st (`21st:21st` and its MCP tools) | Finding references, checking UI code |
+| Hairline (`hairline-create`, `hairline-adopt`) | Interactive figures for empty states, 404, onboarding |
+| Astryx (website only) | Layout and component patterns. React-only, never install it |
+
+The rules in this file still apply while those skills run. In particular, rules 4 and 6 mean: do not leave their generated files in the repo, and do not start the dev server for their rendered checks, unless the user asks.
+
+### `ui-ux-pro-max`: guidelines for every UI task
 
 For ALL UI/UX work — design decisions, component styling, layout planning, color/typography choices, accessibility checks, design reviews, or any task involving visual or interactive design — you MUST use the project-local `ui-ux-pro-max` skill.
 
@@ -58,7 +74,7 @@ For ALL UI/UX work — design decisions, component styling, layout planning, col
 2. Reference the `data/` directory for palettes, font pairs, and UX guidelines that match the task
 3. Apply the skill's recommendations alongside the existing UI/UX patterns already in the codebase (consistency with current implementation still wins — see UX/UI Excellence section below)
 
-**Do not freelance UI decisions when this skill is available.** It encodes the project's preferred design intelligence and must be the starting point for every visual/interaction task.
+**Do not freelance UI decisions when this skill is available.** It supplies the UX rules for every visual/interaction task; the lead skill from `AGENTS.md` sets the direction. Its palette and style suggestions do not override the existing look of the app.
 
 ---
 
@@ -622,6 +638,9 @@ Since Shivagri is used for field work, **tablet optimization is CRITICAL**:
 
 ### Modern UI Component Standards
 
+> Use these samples for structure, sizing and states, not for colour. New UI uses farm green (`#15803d`, hover `#166534`); never use the `#667eea` / `#764ba2` purple shown below. Fonts are Lora for headings and Raleway for the rest (see "Colour" and "Type" in `AGENTS.md`).
+> In new code, name the properties in `transition` instead of using `all`.
+
 #### Buttons
 ```css
 .btn-primary {
@@ -817,7 +836,7 @@ export const fadeSlideIn = trigger('fadeSlideIn', [
 3. Review ticket requirements in Linear
 4. **Read `context.md`** for project-level context
 5. **Consult `graphify-out/GRAPH_REPORT.md`** (and `graph.json` as needed) to understand the relevant codebase slice
-6. **Load the `ui-ux-pro-max` skill** at `.agent/skills/ui-ux-pro-max/SKILL.md` for any UI/UX work
+6. **For any UI/UX work**, pick the lead design skill from `AGENTS.md`, and load `ui-ux-pro-max` at `.agent/skills/ui-ux-pro-max/SKILL.md` for UX guidelines
 7. **Study existing UI/UX patterns** — Browse current components, layouts, and styles to understand the established design language
 8. Break down into implementation steps (BOTH frontend AND backend)
 9. Confirm approach with user

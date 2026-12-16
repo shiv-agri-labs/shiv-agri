@@ -18,25 +18,36 @@
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#6366F1` | `--color-primary` |
-| Secondary | `#818CF8` | `--color-secondary` |
-| CTA/Accent | `#10B981` | `--color-cta` |
-| Background | `#F5F3FF` | `--color-background` |
-| Text | `#1E1B4B` | `--color-text` |
+| Primary: buttons, links, selection | `#15803D` | `--color-primary` |
+| Primary hover and pressed | `#166534` | `--color-primary-hover` |
+| Heading text | `#14532D` | `--color-heading` |
+| Body text | `#374151` | `--color-text` |
+| Muted text | `#6B7280` | `--color-text-muted` |
+| Page or section tint | `#F0FDF4` | `--color-background` |
+| Card and input surface | `#FFFFFF` | `--color-surface` |
+| Selected and chip fill, card border | `#DCFCE7` | `--color-primary-soft` |
+| Stronger green border | `#BBF7D0` | `--color-primary-border` |
+| Neutral border | `#E2E8F0` | `--color-border` |
+| Error text | `#B91C1C` | `--color-danger` |
+| Error fill | `#FEF2F2` | `--color-danger-soft` |
 
-**Color Notes:** Indigo primary + emerald CTA
+**Color Notes:** Farm green, taken from the farm management and admin pages. Chosen as the standard for new UI on 2026-12-16, replacing indigo.
+
+- White text needs `#15803D` or darker. It fails 4.5:1 on `#16A34A` (3.30), `#22C55E` (2.28) and `#66BB6A` (2.36), so use those only for decoration.
+- Text on `#DCFCE7` should be `#166534` or darker.
+- Use solid fills, not green gradients, for new buttons.
+- Declare these variables on the component's `:host`, not `:root`.
 
 ### Typography
 
-- **Heading Font:** Fira Code
-- **Body Font:** Fira Sans
-- **Mood:** dashboard, data, analytics, code, technical, precise
-- **Google Fonts:** [Fira Code + Fira Sans](https://fonts.google.com/share?selection.family=Fira+Code:wght@400;500;600;700|Fira+Sans:wght@300;400;500;600;700)
+- **Headings and large figures:** Lora, weights 500 to 700. `font-family: 'Lora', 'Noto Sans Gujarati', Georgia, serif`
+- **Everything else** (body, labels, buttons, inputs, tables): Raleway, weights 400 to 800. `font-family: 'Raleway', 'Noto Sans Gujarati', sans-serif`
+- **Gujarati:** neither font covers it, so keep `'Noto Sans Gujarati'` (bundled, 400 and 700) in both stacks.
+- **Columns of numbers** (results, money, quantities): use Lora with `font-variant-numeric: tabular-nums`. Raleway has no tabular digits, so its numbers never line up in a column.
+- **Numbers inside Raleway text:** add `font-variant-numeric: lining-nums`, so digits share one height.
+- Chosen as the standard for new UI on 2026-12-16, replacing Fira Code and Fira Sans, which the app never used.
 
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
-```
+**Loading:** both fonts are bundled in `frontend/src/assets/fonts/fonts.css` and work offline in every component. Never add a Google Fonts `@import`; the iOS and Android apps must work without a connection.
 
 ### Spacing Variables
 
@@ -68,7 +79,7 @@
 ```css
 /* Primary Button */
 .btn-primary {
-  background: #10B981;
+  background: #15803D;
   color: white;
   padding: 12px 24px;
   border-radius: 8px;
@@ -78,15 +89,15 @@
 }
 
 .btn-primary:hover {
-  opacity: 0.9;
+  background: #166534;
   transform: translateY(-1px);
 }
 
 /* Secondary Button */
 .btn-secondary {
   background: transparent;
-  color: #6366F1;
-  border: 2px solid #6366F1;
+  color: #15803D;
+  border: 2px solid #15803D;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
@@ -99,7 +110,8 @@
 
 ```css
 .card {
-  background: #F5F3FF;
+  background: #FFFFFF;
+  border: 1px solid #DCFCE7;
   border-radius: 12px;
   padding: 24px;
   box-shadow: var(--shadow-md);
@@ -125,9 +137,9 @@
 }
 
 .input:focus {
-  border-color: #6366F1;
+  border-color: #15803D;
   outline: none;
-  box-shadow: 0 0 0 3px #6366F120;
+  box-shadow: 0 0 0 3px #15803D40;
 }
 ```
 
