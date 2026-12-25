@@ -8,7 +8,7 @@ const farmPrescriptionController = require('../controllers/farmPrescriptionContr
 const farmTransactionController = require('../controllers/farmTransactionController');
 const farmReportController = require('../controllers/farmReportController');
 const quotationController = require('../controllers/quotationController');
-const { authenticate, requirePermission, requireProjectAccess } = require('../middleware/auth');
+const { authenticate, requirePermission, requireProjectAccess, blockCustomers } = require('../middleware/auth');
 
 const farmMediaUpload = multer({
   storage: multer.memoryStorage(),
@@ -233,10 +233,11 @@ router.get('/export',
 /**
  * @route   GET /api/projects/farm-names-by-phone
  * @desc    Farm-name suggestions for a phone number (testing grids).
- * @access  Private (any authenticated user)
+ * @access  Private (staff)
  */
 router.get('/farm-names-by-phone',
   authenticate,
+  blockCustomers,
   projectController.getFarmNamesByPhone
 );
 

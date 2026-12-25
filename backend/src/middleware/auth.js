@@ -130,6 +130,21 @@ const requirePermission = (requiredPermissions, options = {}) => {
 };
 
 /**
+ * Keeps customer accounts out of the lab's working data (sessions, samples, farm lookups).
+ * Several of those routes check only that someone is signed in, which was enough while every
+ * account was invited. Customers can now sign up by themselves to book a sample pickup.
+ * A customer whose role has been given a soil or water permission is still let through.
+ */
+const CUSTOMER_ROLES = ['user', 'end_user'];
+const blockCustomers = (req, res, next) => {
+  if (!CUSTOMER_ROLES.includes(req.user?.role)) return next();
+  const granted = (req.user.roleRef?.permissions || []).map((p) => (typeof p === 'string' ? p : p.name));
+  if (granted.some((name) => /^(soil|water|fertilizer)\./.test(name))) return next();
+  console.warn(`[blockCustomers] denied user=${req.user._id} role=${req.user.role} ${req.method} ${req.originalUrl}`);
+  return res.status(403).json({ error: 'Insufficient permissions' });
+};
+
+/**
  * Middleware to check if user owns the resource
  * Used in combination with permission checks for user-scoped data
  *
@@ -300,6 +315,7 @@ module.exports = {
   authenticate,
   authorize,
   requirePermission,
+  blockCustomers,
   requireOwnership,
   requireProjectAccess,
   hasPermission

@@ -503,6 +503,17 @@ permissions:
     action: view
     description: View the lab report delivery dashboard and audit trail
 
+  # Home sample pickup
+  - name: pickups.orders.view
+    resource: sample-pickups
+    action: view
+    description: View home sample pickup orders
+
+  - name: pickups.orders.manage
+    resource: sample-pickups
+    action: manage
+    description: Retry, cancel and update home sample pickup orders
+
 # ============================================
 # ROLE DEFINITIONS
 # ============================================
@@ -556,6 +567,10 @@ roles:
       - water.reports.send
       - fertilizer.reports.send
       - reports.delivery.view
+
+      # Home Sample Pickup
+      - pickups.orders.view
+      - pickups.orders.manage
 
       # Projects
       - projects.view
@@ -660,6 +675,15 @@ roles:
       # Reports - View Only (Own)
       - reports.view
 
+  # ==================== PICKUP CUSTOMER ROLE ====================
+  # Given to people who sign up to book a home sample pickup. No permissions on purpose:
+  # their own pickups need none. Change the person's role to "user" if they become a farm client.
+  - name: end_user
+    displayName: Pickup Customer
+    description: Signed up to book a home sample pickup. Sees only their own pickups.
+    isSystem: false
+    permissions: []
+
   # ==================== assistant ROLE ====================
   - name: assistant
     displayName: Assistant
@@ -743,6 +767,10 @@ roles:
       - water.reports.send
       - fertilizer.reports.send
       - reports.delivery.view
+
+      # Home Sample Pickup
+      - pickups.orders.view
+      - pickups.orders.manage
 
       # Projects - Full Access
       - projects.view

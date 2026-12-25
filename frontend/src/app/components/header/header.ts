@@ -6,6 +6,7 @@ import { AuthService, User } from '../../services/auth.service';
 import { PermissionService } from '../../services/permission.service';
 import { ConfirmationModalService } from '../../services/confirmation-modal.service';
 import { ToastService } from '../../services/toast.service';
+import { SamplePickupService } from '../../services/sample-pickup.service';
 import { NotificationBellComponent } from './notification-bell/notification-bell';
 
 declare var $: any;
@@ -27,13 +28,15 @@ export class HeaderComponent implements AfterViewInit, OnInit {
   hasManagerialWorkAccess = false;
   hasFarmDashboardAccess = false;
   hasReportDeliveryAccess = false;
+  hasSamplePickupAccess = false;
 
   constructor(
     private authService: AuthService,
     private router: Router,
     private permissionService: PermissionService,
     private confirmationService: ConfirmationModalService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    public samplePickups: SamplePickupService
   ) {}
 
   ngOnInit(): void {
@@ -48,6 +51,9 @@ export class HeaderComponent implements AfterViewInit, OnInit {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => this.closeMobileMenu());
+
+    // Decides whether the Sample Pickup link shows; it stays hidden if this fails.
+    this.samplePickups.loadConfig().subscribe({ error: () => {} });
 
     // Subscribe to current user changes
     this.authService.currentUser$.subscribe(user => {
@@ -77,6 +83,7 @@ export class HeaderComponent implements AfterViewInit, OnInit {
       this.hasManagerialWorkAccess = false;
       this.hasFarmDashboardAccess = false;
       this.hasReportDeliveryAccess = false;
+      this.hasSamplePickupAccess = false;
       return;
     }
 
@@ -98,6 +105,7 @@ export class HeaderComponent implements AfterViewInit, OnInit {
 
     // Lab report delivery dashboard (WhatsApp / email audit trail)
     this.hasReportDeliveryAccess = this.permissionService.hasPermission('reports.delivery.view');
+    this.hasSamplePickupAccess = this.permissionService.hasPermission('pickups.orders.view');
 
     // Check if user has ANY managerial work related permission
     this.hasManagerialWorkAccess = this.permissionService.hasAnyPermission([
@@ -116,6 +124,12 @@ export class HeaderComponent implements AfterViewInit, OnInit {
       'farm.budget.view',
       'farm.activities.view'
     ]);
+  }
+
+  /** Customers only. Pickup customers keep the link even while new bookings are closed. */
+  get showMyPickups(): boolean {
+    const role = this.currentUser?.role;
+    return role === 'end_user' || (role === 'user' && this.samplePickups.enabled());
   }
 
   async logout(): Promise<void> {

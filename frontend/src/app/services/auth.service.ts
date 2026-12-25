@@ -189,20 +189,21 @@ export class AuthService {
   }
 
   /**
-   * Request an OTP code over WhatsApp for the supplied phone number.
+   * Request an OTP code over WhatsApp for the supplied phone number. Only registered numbers
+   * get one, except with purpose 'sample_pickup', which lets a new customer sign up.
    */
-  requestPhoneOtp(phoneCountryCode: string, phoneNumber: string): Observable<OtpRequestResponse> {
+  requestPhoneOtp(phoneCountryCode: string, phoneNumber: string, purpose?: 'sample_pickup'): Observable<OtpRequestResponse> {
     return this.http.post<OtpRequestResponse>(`${this.apiUrl}/auth/otp/request`,
-      { phoneCountryCode, phoneNumber },
+      { phoneCountryCode, phoneNumber, purpose },
       { withCredentials: true });
   }
 
   /**
    * Verify a phone+OTP combination and start a session on success.
    */
-  verifyPhoneOtp(phoneCountryCode: string, phoneNumber: string, otp: string): Observable<OtpVerifyResponse> {
+  verifyPhoneOtp(phoneCountryCode: string, phoneNumber: string, otp: string, purpose?: 'sample_pickup'): Observable<OtpVerifyResponse> {
     return this.http.post<OtpVerifyResponse>(`${this.apiUrl}/auth/otp/verify`,
-      { phoneCountryCode, phoneNumber, otp },
+      { phoneCountryCode, phoneNumber, otp, purpose },
       { withCredentials: true }
     ).pipe(
       tap(response => {
@@ -363,12 +364,14 @@ export class AuthService {
   /**
    * Whether the given user must complete their profile before proceeding.
    * Farmers (role 'user'/'end_user') need BOTH an email and a verified phone — after a
-   * first-time login via one method they're prompted to add the other.
+   * first-time login via one method they're prompted to add the other. Pickup customers
+   * ('end_user') signed up with a confirmed number, which is all their orders need.
    */
   isProfileIncomplete(user: User | null = this.currentUserSubject.value): boolean {
     if (!user) return false;
     const isFarmer = user.role === 'user' || user.role === 'end_user';
     if (!isFarmer) return false;
+    if (user.role === 'end_user' && user.phoneNumber) return false;
     return !user.email || !user.phoneNumber;
   }
 

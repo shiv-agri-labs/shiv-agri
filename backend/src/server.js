@@ -6,6 +6,7 @@ const connectDB = require('./config/database');
 const fertilizerCropConfig = require('./config/fertilizerCropConfig');
 const mediaCleanupService = require('./services/mediaCleanupService');
 const reportDeliveryReconciler = require('./services/reportDeliveryReconciler');
+const samplePickupReconciler = require('./services/samplePickup/samplePickupReconciler');
 const apiRoutes = require('./routes/api');
 const authRoutes = require('./routes/auth');
 const appVersionRoutes = require('./routes/appVersion');
@@ -29,6 +30,10 @@ mediaCleanupService.startScheduled();
 // deliveries, retries transient failures and syncs WhatsApp delivered/read statuses.
 reportDeliveryReconciler.startScheduled();
 
+// Home sample pickup reconciler (every 10 min): closes unpaid orders, retries courier bookings
+// and refunds, and checks shipments whose courier updates went missing.
+samplePickupReconciler.startScheduled();
+
 // Allowed origins: configured web origins + native app WebView origins.
 // Capacitor serves the app from capacitor://localhost (iOS) and http(s)://localhost
 // (Android), which are cross-origin to the API and must be whitelisted for the
@@ -50,7 +55,12 @@ app.use(cors({
   exposedHeaders: ['X-Total-Count', 'Content-Disposition']
 }));
 app.use(cookieParser());
-app.use(express.json());
+app.use(express.json({
+  // Payment webhooks are signed over the exact bytes that were sent.
+  verify: (req, res, buffer) => {
+    if (req.originalUrl.startsWith('/api/sample-pickups/webhooks/payment')) req.rawBody = buffer;
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 
 // Routes

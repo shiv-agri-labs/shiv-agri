@@ -1,0 +1,308 @@
+<div class="rdash">
+
+  <header class="rdash-header">
+    <div>
+      <h1>Sample Pickups</h1>
+      <p class="rdash-subtitle">Soil and water samples collected from customers' homes.</p>
+    </div>
+    <div class="rdash-header__actions">
+      <button type="button" class="rdash-btn rdash-btn--primary" (click)="loadAll()" [disabled]="isLoading">Refresh</button>
+    </div>
+  </header>
+
+  @if (summary?.settings; as settings) {
+    @if (!settings.available) {
+      <div class="pick-closed" role="status">
+        <strong>Customers cannot book pickups yet.</strong>
+        Still needed on the server: {{ settings.blockers.join('; ') }}.
+      </div>
+    }
+    @if (settings.testDelivery) {
+      <div class="pick-closed" role="status"><strong>Test delivery is on.</strong> New bookings send no courier, and the delivery charge is made up.</div>
+    }
+    @if (settings.testPayment) {
+      <div class="pick-closed" role="status"><strong>Test payment is on.</strong> New bookings are marked paid without taking money.</div>
+    }
+    @if (settings.testPayment && !settings.testDelivery) {
+      <div class="pick-closed" role="status"><strong>Test payments are booking real courier pickups.</strong> You are charged for each one.</div>
+    }
+    @if (!settings.addressConversion) {
+      <div class="pick-closed" role="status"><strong>Gujarati addresses are not converted automatically.</strong> SARVAM_API_KEY is not set on the server, so staff must type those addresses in English.</div>
+    }
+    <dl class="pick-prices" aria-label="Prices from server settings">
+      @for (type of settings.sampleTypes; track type.key) {
+        @for (test of type.tests; track test.key) {
+          <div>
+            <dt>{{ test.label }}</dt>
+            <dd>@if (test.price) { ₹{{ test.price | number: '1.0-2' }} per sample } @else { Not set }</dd>
+          </div>
+        }
+      }
+      <div><dt>Courier</dt><dd>{{ settings.courier }}</dd></div>
+      <div><dt>Online payment</dt><dd>{{ settings.paymentOn ? settings.paymentGateway || 'On, no gateway set' : 'Off, cash due later' }}</dd></div>
+    </dl>
+  }
+
+  <section class="rdash-filters" aria-label="Filters">
+    <div class="rdash-filters__row">
+      <div class="rdash-search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="search" placeholder="Search order, name, phone, city, PIN or waybill…" aria-label="Search pickups"
+               [(ngModel)]="search" (ngModelChange)="onSearchChange()" />
+      </div>
+      <div class="rdash-dates">
+        <input type="date" class="rdash-select" [(ngModel)]="from" (change)="applyFilters()" aria-label="From date" />
+        <span class="rdash-dates__sep" aria-hidden="true">–</span>
+        <input type="date" class="rdash-select" [(ngModel)]="to" (change)="applyFilters()" aria-label="To date" />
+      </div>
+    </div>
+
+    <div class="rdash-filters__row">
+      <div class="rdash-chips" role="group" aria-label="Status">
+        <button type="button" class="rdash-chip" [class.active]="attention" [attr.aria-pressed]="attention" (click)="toggleAttention()">
+          Needs attention <span class="rdash-chip__count">{{ summary?.attention ?? 0 }}</span>
+        </button>
+        @for (s of statusOptions; track s) {
+          <button type="button" class="rdash-chip" [class.active]="status === s" [attr.aria-pressed]="status === s" (click)="setStatus(s)">
+            {{ statusMeta[s].label }} <span class="rdash-chip__count">{{ summary?.byStatus?.[s] ?? 0 }}</span>
+          </button>
+        }
+      </div>
+      @if (hasFilters) {
+        <button type="button" class="rdash-btn rdash-btn--link" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+  </section>
+
+  @if (loadError) { <div class="rdash-error" role="alert">{{ loadError }}</div> }
+
+  <section class="rdash-table-wrap">
+    <table class="rdash-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Customer</th>
+          <th scope="col">Samples</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status</th>
+          <th scope="col">Booked</th>
+          <th scope="col" class="rdash-col-actions"><span class="sr-only">Details</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading) {
+          <tr><td colspan="7" class="rdash-empty">Loading…</td></tr>
+        } @else {
+          @for (row of rows; track row.id) {
+            <tr class="rdash-row" [class.rdash-row--open]="expandedId === row.id" (click)="toggleRow(row)">
+              <td><div class="rdash-primary">{{ row.orderNumber }}</div></td>
+              <td>
+                <div class="rdash-primary">{{ row.address.name }}</div>
+                <div class="rdash-secondary">{{ row.phone }}, {{ row.address.city }} {{ row.address.pincode }}</div>
+              </td>
+              <td>{{ describe(row.items) }}</td>
+              <td class="pick-money">₹{{ row.amounts.total | number: '1.0-2' }}</td>
+              <td>
+                <span class="rd-chip rd-chip--{{ statusMeta[row.status].tone }}">{{ statusLabel(row) }}</span>
+                @if (row.needsAttention || row.addressOnHold || row.paymentStatus === 'cash_due' || row.testDelivery || row.testPayment) {
+                  <div class="rdash-tags">
+                    @if (row.addressOnHold) { <span class="rdash-tag rdash-tag--warn">Pending: address needs English</span> }
+                    @else if (row.needsAttention) { <span class="rdash-tag rdash-tag--warn">Needs attention</span> }
+                    @if (row.paymentStatus === 'cash_due') { <span class="rdash-tag">Cash due</span> }
+                    @if (row.testDelivery) { <span class="rdash-tag">Test delivery</span> }
+                    @if (row.testPayment) { <span class="rdash-tag">Test payment</span> }
+                  </div>
+                }
+              </td>
+              <td>
+                <div class="rdash-primary">{{ row.createdAt | date: 'd MMM y' }}</div>
+                <div class="rdash-secondary">{{ row.createdAt | date: 'shortTime' }}</div>
+              </td>
+              <td class="rdash-col-actions">
+                <button type="button" class="pick-toggle" [attr.aria-expanded]="expandedId === row.id"
+                        [attr.aria-label]="'Details for ' + row.orderNumber" (click)="toggleRow(row); $event.stopPropagation()">
+                  <i class="fas fa-chevron-down" [class.open]="expandedId === row.id" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+
+            @if (expandedId === row.id) {
+              <tr class="rdash-detail-row">
+                <td colspan="7">
+                  @if (detail; as d) {
+                    <div class="rdash-detail">
+                      @if (d.addressOnHold) {
+                        <form class="pick-address" (ngSubmit)="saveCourierAddress(d)" [attr.aria-labelledby]="'address-title-' + d.id">
+                          <h4 [id]="'address-title-' + d.id">Address needs English</h4>
+                          <p>No courier is booked yet. {{ d.shipment.addressProblem }}</p>
+                          <p>Customer typed: <strong lang="gu">{{ d.address.name }}, {{ formatAddress(d.address) }}</strong></p>
+                          @if (canManage) {
+                            <div class="pick-address__fields">
+                              <label>Name <input class="rdash-select" name="name" maxlength="120" required autocomplete="off" [(ngModel)]="english.name" [disabled]="working" /></label>
+                              <label>Village or city <input class="rdash-select" name="city" maxlength="100" required autocomplete="off" [(ngModel)]="english.city" [disabled]="working" /></label>
+                              <label class="pick-address__wide">Address <input class="rdash-select" name="line" maxlength="400" required autocomplete="off" [(ngModel)]="english.line" [disabled]="working" /></label>
+                              <label class="pick-address__wide">Landmark (optional) <input class="rdash-select" name="landmark" maxlength="200" autocomplete="off" [(ngModel)]="english.landmark" [disabled]="working" /></label>
+                            </div>
+                            <div class="pick-actions">
+                              <button type="submit" class="rdash-btn rdash-btn--primary"
+                                      [disabled]="working || !english.name.trim() || !english.line.trim() || !english.city.trim()">Mark resolved and book courier</button>
+                              <button type="button" class="rdash-btn rdash-btn--ghost" [disabled]="working" (click)="retryAddress(d)">Try converting again</button>
+                            </div>
+                          }
+                        </form>
+                      }
+                      @if (canManage) {
+                        @if (d.allowedStatuses.length) {
+                          <div class="pick-status">
+                            <label class="pick-status__label" [for]="'status-' + d.id">Change status</label>
+                            <select class="rdash-select" [id]="'status-' + d.id" [(ngModel)]="newStatus" [disabled]="working">
+                              <option value="">Choose a status</option>
+                              @for (s of d.allowedStatuses; track s) { <option [value]="s">{{ statusMeta[s].label }}</option> }
+                            </select>
+                            @if (sendsMessage(newStatus)) {
+                              <label class="pick-status__notify">
+                                <input type="checkbox" [(ngModel)]="notifyCustomer" [disabled]="working" /> Send WhatsApp message
+                              </label>
+                            } @else if (newStatus) {
+                              <span class="pick-status__none">This status has no WhatsApp message.</span>
+                            }
+                            <button type="button" class="rdash-btn rdash-btn--primary" [disabled]="working || !newStatus" (click)="setOrderStatus(d)">Update status</button>
+                          </div>
+                        }
+                        <div class="pick-actions">
+                          @if (d.canRetryPickup) {
+                            <button type="button" class="rdash-btn rdash-btn--primary" [disabled]="working" (click)="retryPickup(d)">Book courier again</button>
+                          }
+                          @if (d.canRecordCash) {
+                            <button type="button" class="rdash-btn rdash-btn--primary" [disabled]="working" (click)="recordCash(d)">Cash received</button>
+                          }
+                          @if (d.canRetryRefund) {
+                            <button type="button" class="rdash-btn rdash-btn--primary" [disabled]="working" (click)="retryRefund(d)">Retry refund</button>
+                          }
+                          @if (d.canRefresh) {
+                            <button type="button" class="rdash-btn rdash-btn--ghost" [disabled]="working" (click)="refreshCourier(d)">Check courier status</button>
+                          }
+                          @if (d.canCancel) {
+                            <button type="button" class="rdash-btn rdash-btn--ghost pick-danger" [disabled]="working" (click)="cancelOrder(d)">Cancel pickup</button>
+                          }
+                        </div>
+                      }
+
+                      <div class="rdash-detail__grid">
+                        <div>
+                          <h4>Status history</h4>
+                          <ol class="rdash-timeline">
+                            @for (e of d.history; track $index) {
+                              <li>
+                                <span class="rd-chip rd-chip--{{ statusMeta[e.status].tone }}">{{ statusLabel(d, e.status) }}</span>
+                                <span class="rdash-timeline__time">{{ e.at | date: 'd MMM, h:mm a' }}</span>
+                                <span class="rdash-timeline__source">{{ e.byName || sourceLabel(e.source) }}</span>
+                                @if (e.note) { <span class="rdash-timeline__note">{{ e.note }}</span> }
+                              </li>
+                            }
+                          </ol>
+
+                          @if (d.courierEvents.length) {
+                            <h4 class="pick-gap">Courier updates</h4>
+                            <ul class="pick-events">
+                              @for (e of d.courierEvents; track $index) {
+                                <li>
+                                  <span class="rdash-timeline__time">{{ e.at | date: 'd MMM, h:mm a' }}</span>
+                                  {{ e.status }}{{ e.location ? ', ' + e.location : '' }}
+                                  @if (e.instructions) { <span class="rdash-secondary">{{ e.instructions }}</span> }
+                                </li>
+                              }
+                            </ul>
+                          }
+                        </div>
+
+                        <dl class="rdash-facts">
+                          @if (d.shipment.lastError) {
+                            <div><dt>Courier problem</dt><dd class="rdash-facts__error">{{ d.shipment.lastError }}</dd></div>
+                          }
+                          @if (d.payment.lastError) {
+                            <div><dt>Refund problem</dt><dd class="rdash-facts__error">{{ d.payment.lastError }}</dd></div>
+                          }
+                          <div><dt>Collect from</dt><dd>{{ d.address.name }}, {{ formatAddress(d.address) }}</dd></div>
+                          @if (d.courierAddress; as e) {
+                            <div>
+                              <dt>Address for the courier</dt>
+                              <dd>{{ e.name }}, {{ formatAddress({ line: e.line, landmark: e.landmark, city: e.city, state: d.address.state, pincode: d.address.pincode }) }}
+                                <div class="rdash-secondary">{{ e.source === 'staff' ? 'Typed by ' + (e.byName || 'staff') : 'Converted automatically' }}</div>
+                              </dd>
+                            </div>
+                          }
+                          <div>
+                            <dt>Charges</dt>
+                            <dd>
+                              @for (item of d.items; track item.sampleType + item.testType) {
+                                <div>{{ item.label }} × {{ item.quantity }}: ₹{{ item.lineTotal | number: '1.0-2' }}</div>
+                              }
+                              <div>Pickup and delivery: ₹{{ d.amounts.delivery | number: '1.0-2' }}</div>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Payment</dt>
+                            <dd>{{ d.payment.status.split('_').join(' ') }}
+                              @if (d.paymentMethod === 'cod') { <div class="rdash-secondary">Cash on delivery{{ d.payment.cashReceivedBy ? ', received by ' + d.payment.cashReceivedBy : '' }}</div> }
+                              @if (d.payment.providerPaymentId) { <div class="rdash-secondary">{{ d.payment.providerPaymentId }}</div> }
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Shipment</dt>
+                            <dd>
+                              {{ d.waybill ? 'Waybill ' + d.waybill : 'Not booked' }}
+                              <div class="rdash-secondary">
+                                {{ d.shipment.weightGm }} g, {{ d.shipment.lengthCm }} × {{ d.shipment.widthCm }} × {{ d.shipment.heightCm }} cm
+                              </div>
+                              @if (d.shipmentState === 'pending' && d.shipment.nextAttemptAt) {
+                                <div class="rdash-secondary">Tries again at {{ d.shipment.nextAttemptAt | date: 'shortTime' }}</div>
+                              }
+                            </dd>
+                          </div>
+                          @if (d.notifications.length) {
+                            <div>
+                              <dt>WhatsApp messages</dt>
+                              <dd>
+                                @for (n of d.notifications; track n.event) {
+                                  <div>{{ messageLabel(n.event) }}: {{ n.status }}
+                                    @if (n.error) { <span class="rdash-facts__error">{{ n.error }}</span> }
+                                  </div>
+                                }
+                              </dd>
+                            </div>
+                          }
+                        </dl>
+                      </div>
+                    </div>
+                  } @else if (detailLoading) {
+                    <div class="rdash-detail">Loading details…</div>
+                  }
+                </td>
+              </tr>
+            }
+          } @empty {
+            @if (!loadError) {
+              <tr>
+                <td colspan="7" class="rdash-empty">
+                  <i class="fas fa-box-open" aria-hidden="true"></i>
+                  <p>{{ hasFilters ? 'No pickups match these filters.' : 'No sample pickups have been booked yet.' }}</p>
+                </td>
+              </tr>
+            }
+          }
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (total > 0) {
+    <nav class="rdash-pagination" aria-label="Pagination">
+      <span class="rdash-range">Showing {{ rangeStart }}–{{ rangeEnd }} of {{ total }}</span>
+      <div class="rdash-pager">
+        <button type="button" (click)="goToPage(page - 1)" [disabled]="page === 1">Previous</button>
+        <button type="button" (click)="goToPage(page + 1)" [disabled]="page === totalPages">Next</button>
+      </div>
+    </nav>
+  }
+</div>

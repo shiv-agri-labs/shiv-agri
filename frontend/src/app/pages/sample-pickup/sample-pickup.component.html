@@ -1,0 +1,239 @@
+<div class="sp-page" [attr.lang]="language.current()">
+  @if (config?.enabled && config?.testDelivery) { <p class="sp-banner">{{ t.testDelivery }}</p> }
+  @if (config?.enabled && config?.testPayment) { <p class="sp-banner">{{ t.testPayment }}</p> }
+
+  <main class="sp-main">
+    <app-language-tabs />
+
+    <div class="sp-masthead">
+      <p class="sp-masthead__name">{{ t.brand }}</p>
+      @if (user) {
+        <a class="sp-link" routerLink="/my-pickups">{{ t.myPickups }}</a>
+      }
+    </div>
+
+    @if (configFailed) {
+      <div class="sp-state" role="alert">
+        <p>{{ t.loadFailed }}</p>
+        <button type="button" class="sp-btn sp-btn--primary" (click)="loadConfig()">{{ t.tryAgain }}</button>
+      </div>
+    } @else if (!config) {
+      <p class="sp-state" role="status">{{ t.loading }}</p>
+    } @else if (!config.enabled) {
+      <div class="sp-state">
+        <i class="fas fa-box-open sp-state__icon" aria-hidden="true"></i>
+        <p>{{ t.closed }}</p>
+        <a class="sp-btn sp-btn--primary" routerLink="/contact">{{ t.labAddress }}</a>
+      </div>
+    } @else {
+      <div class="sp-columns">
+        <section class="sp-columns__main">
+          <div class="book-progress">
+            <p class="book-progress__text">{{ t.step(stepNumber, steps.length) }}</p>
+            <div class="book-progress__track" aria-hidden="true">
+              <div class="book-progress__bar" [style.transform]="'scaleX(' + progress + ')'"></div>
+            </div>
+          </div>
+
+          @switch (step) {
+            @case ('samples') {
+              <form (ngSubmit)="submitSamples()" novalidate>
+                <h1 #stepHeading class="sp-title" tabindex="-1">{{ t.samplesTitle }}</h1>
+                <p class="sp-lead">{{ t.samplesLead }}</p>
+
+                <div class="book-samples">
+                  @for (row of rows; track row.type.key + row.test.key) {
+                    <div class="book-sample">
+                      <div class="book-sample__text">
+                        <h2 class="sp-subtitle">{{ rowName(row) }}</h2>
+                        <p class="book-sample__tests">{{ rowDescription(row) }}</p>
+                        <p class="book-sample__price"><span class="sp-money">{{ t.money(row.test.price) }}</span> {{ t.perSample }}</p>
+                      </div>
+                      <div class="book-stepper" role="group" [attr.aria-label]="t.sampleGroup(rowName(row))">
+                        <button type="button" class="book-stepper__btn" (click)="changeQuantity(row, -1)" [disabled]="row.quantity === 0"
+                                [attr.aria-label]="t.removeOne(rowName(row))">−</button>
+                        <output class="book-stepper__value" aria-live="polite">{{ t.digits(row.quantity) }}</output>
+                        <button type="button" class="book-stepper__btn" (click)="changeQuantity(row, 1)" [disabled]="row.quantity === row.type.maxQuantity"
+                                [attr.aria-label]="t.addOne(rowName(row))">+</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (error) { <p class="sp-error" role="alert">{{ error(t) }}</p> }
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn sp-btn--primary">{{ t.checkMyPin }}</button>
+                </div>
+              </form>
+            }
+
+            @case ('area') {
+              <form (ngSubmit)="submitArea()" novalidate>
+                <h1 #stepHeading class="sp-title" tabindex="-1">{{ t.areaTitle }}</h1>
+                <p class="sp-lead">{{ t.areaLead }}</p>
+
+                @if (savedAddresses.length) {
+                  <ng-container [ngTemplateOutlet]="savedList" [ngTemplateOutletContext]="{ $implicit: savedAddresses }" />
+                }
+
+                <div class="book-fields book-fields--narrow">
+                  <div>
+                    <label class="book-label" for="pin">{{ t.pin }}</label>
+                    <input id="pin" class="book-input" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6"
+                           [value]="t.digits(pincode)" (input)="onPincodeInput($event)"
+                           [attr.aria-invalid]="!!error" [attr.aria-describedby]="error ? 'area-error' : null" />
+                  </div>
+                </div>
+
+                @if (error) { <p id="area-error" class="sp-error" role="alert">{{ error(t) }}</p> }
+                @if (quote) {
+                  <p class="sp-notice" role="status">
+                    <strong>{{ t.available }}</strong>
+                    {{ t.deliveryCost }} <span class="sp-money">{{ t.money(quote.amounts.delivery) }}</span>
+                  </p>
+                }
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn sp-btn--primary" [disabled]="busy">
+                    {{ busy ? t.checking : quote ? t.continue : t.checkPin }}
+                  </button>
+                  <button type="button" class="sp-btn sp-btn--plain" (click)="back()" [disabled]="busy">{{ t.back }}</button>
+                </div>
+              </form>
+            }
+
+            @case ('phone') {
+              <form (ngSubmit)="submitPhone()" novalidate>
+                <h1 #stepHeading class="sp-title" tabindex="-1">{{ t.phoneTitle }}</h1>
+                <p class="sp-lead">{{ t.phoneLead }}</p>
+
+                <div class="book-fields book-fields--medium">
+                  <div>
+                    <label class="book-label" for="phone">{{ t.phone }}</label>
+                    <div class="book-phone">
+                      <span class="book-phone__code">{{ t.digits('+91') }}</span>
+                      <input id="phone" class="book-input" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10"
+                             [value]="t.digits(phone)" (input)="onPhoneInput($event)" [readonly]="phoneLocked || busy"
+                             [attr.aria-invalid]="!!error && !otpSent" [attr.aria-describedby]="error ? 'phone-error' : null" />
+                    </div>
+                  </div>
+                  @if (otpSent) {
+                    <div>
+                      <label class="book-label" for="otp">{{ t.otp }}</label>
+                      <input id="otp" class="book-input" name="otp" inputmode="numeric" autocomplete="one-time-code" [attr.maxlength]="otpLength"
+                             [value]="t.digits(otp)" (input)="onOtpInput($event)"
+                             [attr.aria-invalid]="!!error" [attr.aria-describedby]="error ? 'phone-error' : null" />
+                    </div>
+                  }
+                </div>
+
+                @if (error) { <p id="phone-error" class="sp-error" role="alert">{{ error(t) }}</p> }
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn sp-btn--primary" [disabled]="busy">
+                    {{ busy ? t.pleaseWait : otpSent ? t.verify : t.sendCode }}
+                  </button>
+                  @if (otpSent) {
+                    <button type="button" class="sp-btn sp-btn--plain" (click)="sendOtp()" [disabled]="busy || resendIn > 0">
+                      {{ resendIn > 0 ? t.sendAgainIn(resendIn) : t.sendAgain }}
+                    </button>
+                  }
+                  <button type="button" class="sp-btn sp-btn--plain" (click)="back()" [disabled]="busy">{{ t.back }}</button>
+                </div>
+              </form>
+            }
+
+            @case ('address') {
+              <form (ngSubmit)="submitAddress()" novalidate>
+                <h1 #stepHeading class="sp-title" tabindex="-1">{{ t.addressTitle }}</h1>
+                <p class="sp-lead">{{ t.addressLead }}</p>
+
+                @if (nearbyAddresses.length) {
+                  <ng-container [ngTemplateOutlet]="savedList" [ngTemplateOutletContext]="{ $implicit: nearbyAddresses }" />
+                }
+
+                <div class="book-fields">
+                  <div>
+                    <label class="book-label" for="name">{{ t.name }}</label>
+                    <input id="name" class="book-input" name="name" autocomplete="name" maxlength="80" required
+                           [(ngModel)]="address.name" (ngModelChange)="bookingChanged()"
+                           [attr.aria-invalid]="!!error && !address.name.trim()" [attr.aria-describedby]="error ? 'address-error' : null" />
+                  </div>
+                  <div>
+                    <label class="book-label" for="line">{{ t.line }}</label>
+                    <input id="line" class="book-input" name="line" autocomplete="street-address" maxlength="200" required
+                           [(ngModel)]="address.line" (ngModelChange)="bookingChanged()"
+                           [attr.aria-invalid]="!!error && !address.line.trim()" [attr.aria-describedby]="error ? 'address-error' : null" />
+                  </div>
+                  <div>
+                    <label class="book-label" for="landmark">{{ t.landmark }}</label>
+                    <input id="landmark" class="book-input" name="landmark" maxlength="100"
+                           [(ngModel)]="address.landmark" (ngModelChange)="bookingChanged()" />
+                  </div>
+                  <div class="book-fields__row">
+                    <div class="book-fields__city">
+                      <label class="book-label" for="city">{{ t.city }}</label>
+                      <input id="city" class="book-input" name="city" autocomplete="address-level2" maxlength="60" required
+                             [(ngModel)]="address.city" (ngModelChange)="bookingChanged()"
+                             [attr.aria-invalid]="!!error && !address.city.trim()" [attr.aria-describedby]="error ? 'address-error' : null" />
+                    </div>
+                    <div class="book-fields__pin">
+                      <span class="book-label">{{ t.pin }}</span>
+                      <p class="book-fixed">{{ t.digits(pincode) }}, {{ t.state(quote?.state || 'Gujarat') }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                @if (error) { <p id="address-error" class="sp-error" role="alert">{{ error(t) }}</p> }
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn sp-btn--primary">{{ t.review }}</button>
+                  <button type="button" class="sp-btn sp-btn--plain" (click)="back()">{{ t.back }}</button>
+                </div>
+              </form>
+            }
+
+            @case ('review') {
+              <form (ngSubmit)="pay()" novalidate>
+                <h1 #stepHeading class="sp-title" tabindex="-1">{{ payInCash ? t.cashTitle : t.reviewTitle }}</h1>
+                <dl class="book-review">
+                  <div><dt>{{ t.reviewSamples }}</dt><dd>{{ t.items(slipItems) }}</dd></div>
+                  <div><dt>{{ t.reviewFrom }}</dt><dd>{{ address.name }}, {{ addressText }}</dd></div>
+                  <div><dt>{{ t.reviewPhone }}</dt><dd>{{ t.digits('+91 ' + phone) }}</dd></div>
+                </dl>
+                <p class="sp-lead">{{ payInCash ? t.cashCancelRule : t.refundRule }}</p>
+                @if (payInCash) { <p class="sp-lead">{{ t.cashNote(quote?.amounts?.total) }}</p> }
+
+                @if (error) { <p class="sp-error" role="alert">{{ error(t) }}</p> }
+                @if (notice) { <p class="sp-notice" role="status">{{ notice(t) }}</p> }
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn sp-btn--primary" [disabled]="busy || !quote">
+                    {{ busy ? t.pleaseWait : payInCash ? t.bookCash : t.pay(quote?.amounts?.total) }}
+                  </button>
+                  <button type="button" class="sp-btn sp-btn--plain" (click)="back()" [disabled]="busy">{{ t.back }}</button>
+                </div>
+              </form>
+            }
+          }
+        </section>
+
+        <app-sample-slip class="sp-columns__side"
+                         [items]="slipItems"
+                         [delivery]="quote ? quote.amounts.delivery : null"
+                         [total]="slipTotal"
+                         [totalLabel]="quote ? t.total : t.totalSoFar"
+                         [name]="address.name"
+                         [addressText]="step === 'review' ? addressText : ''" />
+      </div>
+    }
+  </main>
+</div>
+
+<ng-template #savedList let-addresses>
+  <div class="book-saved" role="group" [attr.aria-label]="t.savedAddress">
+    <p class="book-label">{{ t.savedAddress }}</p>
+    @for (saved of addresses; track $index) {
+      <button type="button" class="book-saved__item" (click)="useSavedAddress(saved)" [disabled]="busy">
+        <strong>{{ saved.name }}</strong>
+        <span>{{ t.address(saved) }}</span>
+      </button>
+    }
+  </div>
+</ng-template>

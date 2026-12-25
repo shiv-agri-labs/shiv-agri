@@ -450,7 +450,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     // actually wants after signing in. A stored redirectUrl (set by authGuard when
     // an unauthenticated user was bounced off a protected page) still wins, so
     // deep links survive the login round-trip. Matches complete-profile.ts.
-    const redirectUrl = localStorage.getItem('redirectUrl') || '/farm-management';
+    // Pickup customers have no farms, so they land on their pickups.
+    const home = this.authService.currentUserValue?.role === 'end_user' ? '/my-pickups' : '/farm-management';
+    const redirectUrl = localStorage.getItem('redirectUrl') || home;
     localStorage.removeItem('redirectUrl');
     // navigateByUrl, not navigate([...]): the stored value is a full URL from
     // state.url and can carry query params, which the array form would escape.

@@ -4,6 +4,7 @@ const { googleLogin, googleLoginWithCode, refreshAccessToken, logout, getCurrent
 const { requestOtp, verifyOtp } = require('../controllers/otpAuthController');
 const { authenticate } = require('../middleware/auth');
 const { requireOtpEnabled } = require('../middleware/featureFlags');
+const { simpleRateLimit } = require('../middleware/simpleRateLimit');
 
 /**
  * Suppress all HTTP caching on user-state endpoints. Without this, browsers
@@ -31,8 +32,14 @@ router.post('/google', googleLogin);
 router.post('/google-code', googleLoginWithCode);
 router.post('/refresh', refreshAccessToken);
 
+// Pickup booking lets unregistered numbers ask for a code, so those requests are also limited
+// per IP address. Ordinary login keeps its existing per-number limits only.
+const pickupOtpLimit = simpleRateLimit({ windowMs: 60 * 60 * 1000, max: 20, name: 'pickup-otp' });
+const limitPickupOtp = (req, res, next) =>
+  (req.body?.purpose === 'sample_pickup' ? pickupOtpLimit(req, res, next) : next());
+
 // Phone OTP login — disabled when OTP_LOGIN_ENABLED=false
-router.post('/otp/request', requireOtpEnabled, requestOtp);
+router.post('/otp/request', requireOtpEnabled, limitPickupOtp, requestOtp);
 router.post('/otp/verify', requireOtpEnabled, verifyOtp);
 
 // Protected routes

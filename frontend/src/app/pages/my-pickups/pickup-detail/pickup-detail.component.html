@@ -1,0 +1,84 @@
+<div class="sp-page" [attr.lang]="language.current()">
+  @if (order?.testDelivery) { <p class="sp-banner">{{ t.testDelivery }}</p> }
+  @if (order?.testPayment) { <p class="sp-banner">{{ t.testPayment }}</p> }
+
+  <main class="sp-main">
+    <app-language-tabs />
+
+    <a class="sp-link" routerLink="/my-pickups">{{ t.myPickups }}</a>
+
+    @if (loadError) {
+      <div class="sp-state" role="alert">
+        <p>{{ loadError(t) }}</p>
+        <button type="button" class="sp-btn sp-btn--primary" (click)="load()">{{ t.tryAgain }}</button>
+      </div>
+    } @else if (!order) {
+      <p class="sp-state" role="status">{{ t.loading }}</p>
+    } @else {
+      <div class="sp-columns track-columns">
+        <section class="sp-columns__main">
+          <div aria-live="polite">
+            <h1 class="sp-title">{{ title }}</h1>
+            <p class="sp-lead">{{ message }}</p>
+          </div>
+
+          @if (actionError) { <p class="sp-error" role="alert">{{ actionError(t) }}</p> }
+
+          @if (order.canPay && paymentMethod) {
+            <div class="sp-actions">
+              <button type="button" class="sp-btn sp-btn--primary" (click)="pay()" [disabled]="busy">
+                {{ busy ? t.pleaseWait : paymentMethod === 'cod' ? t.bookCash : t.pay(order.amounts.total) }}
+              </button>
+            </div>
+          }
+
+          @if (showPacking) {
+            <section class="track-pack">
+              <h2 class="sp-subtitle">{{ t.packTitle }}</h2>
+              <ol class="track-pack__list">
+                @for (step of packing; track step) { <li>{{ step }}</li> }
+                <li>{{ t.packName }} <strong>{{ packetExample }}</strong></li>
+                <li>{{ t.packBox }}</li>
+              </ol>
+            </section>
+          }
+
+          @if (stages.length) {
+            <ol class="track-stages" [attr.aria-label]="t.progress">
+              @for (stage of stages; track stage.status) {
+                <li class="track-stage track-stage--{{ stage.state }}" [attr.aria-current]="stage.state === 'now' ? 'step' : null">
+                  <span class="track-stage__mark" aria-hidden="true">
+                    @if (stage.state === 'done') { <i class="fas fa-check"></i> }
+                  </span>
+                  <span class="track-stage__text">
+                    {{ statusText(t, order, stage.status).label }}
+                    @if (stage.at) { <span class="track-stage__time">{{ t.dateTime(stage.at) }}</span> }
+                  </span>
+                </li>
+              }
+            </ol>
+          }
+
+          @if (order.waybill) {
+            <p class="track-waybill">{{ t.waybill }} <strong>{{ order.waybill }}</strong></p>
+          }
+
+          @if (order.canCancel) {
+            <div class="sp-actions">
+              <button type="button" class="sp-btn sp-btn--plain sp-btn--danger" (click)="cancel()" [disabled]="busy">{{ t.cancel }}</button>
+            </div>
+          }
+        </section>
+
+        <app-sample-slip class="sp-columns__side"
+                         [slipNo]="order.orderNumber"
+                         [items]="order.items"
+                         [delivery]="order.amounts.delivery"
+                         [total]="order.amounts.total"
+                         [totalLabel]="totalLabel"
+                         [name]="order.address.name"
+                         [addressText]="addressText" />
+      </div>
+    }
+  </main>
+</div>

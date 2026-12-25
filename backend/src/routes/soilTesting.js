@@ -7,7 +7,7 @@ const SoilSample = require('../models/SoilSample');
 const fertilizerCropConfig = require('../config/fertilizerCropConfig');
 const { addClassifications } = require('../utils/soilClassification');
 const { extractCellText } = require('../utils/excelCellText');
-const { authenticate, requirePermission } = require('../middleware/auth');
+const { authenticate, requirePermission, blockCustomers } = require('../middleware/auth');
 const logger = require('../utils/logger');
 const { stripServerManagedFields } = require('../utils/serverManagedFields');
 
@@ -42,8 +42,8 @@ const sortSamplesByNumber = (samples) => {
   });
 };
 
-// All routes require authentication
-router.use(authenticate);
+// All routes require a signed-in staff account
+router.use(authenticate, blockCustomers);
 
 // Get all sessions with their samples
 /**

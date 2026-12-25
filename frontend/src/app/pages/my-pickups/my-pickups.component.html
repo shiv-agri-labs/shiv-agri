@@ -1,0 +1,51 @@
+<div class="sp-page" [attr.lang]="language.current()">
+  <main class="sp-main">
+    <app-language-tabs />
+
+    <div class="mine-head">
+      <h1 class="sp-title">{{ t.myPickups }}</h1>
+      @if (pickups.enabled() && orders.length) {
+        <a class="sp-btn sp-btn--primary" routerLink="/sample-pickup">{{ t.bookPickup }}</a>
+      }
+    </div>
+
+    @if (orders.length) {
+      <ul class="mine-list">
+        @for (order of orders; track order.id) {
+          <li>
+            <a class="mine-row" [routerLink]="['/my-pickups', order.id]">
+              <span class="mine-row__main">
+                <span class="mine-row__no">{{ order.orderNumber }}</span>
+                <span class="mine-row__what">{{ t.items(order.items) }}, {{ t.date(order.createdAt) }}</span>
+              </span>
+              <span class="rd-chip rd-chip--{{ statusMeta[order.status].tone }}">{{ statusText(t, order).label }}</span>
+              <span class="mine-row__total sp-money">{{ t.money(order.amounts.total) }}</span>
+              <i class="fas fa-chevron-right mine-row__go" aria-hidden="true"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (failed) {
+      <div class="sp-state" role="alert">
+        <p>{{ t.listFailed }}</p>
+        <button type="button" class="sp-btn sp-btn--primary" (click)="loadMore()">{{ t.tryAgain }}</button>
+      </div>
+    } @else if (isLoading) {
+      <p class="sp-state" role="status">{{ t.loading }}</p>
+    } @else if (!orders.length) {
+      <div class="sp-state">
+        <i class="fas fa-box-open sp-state__icon" aria-hidden="true"></i>
+        <p>{{ t.listEmpty }}</p>
+        @if (pickups.enabled()) {
+          <a class="sp-btn sp-btn--primary" routerLink="/sample-pickup">{{ t.bookPickup }}</a>
+        }
+      </div>
+    } @else if (hasMore) {
+      <div class="sp-actions">
+        <button type="button" class="sp-btn sp-btn--plain" (click)="loadMore()">{{ t.older }}</button>
+      </div>
+    }
+  </main>
+</div>

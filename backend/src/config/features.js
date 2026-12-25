@@ -18,6 +18,9 @@
  *   false           — open sign-up: a first-time Google or phone-OTP login creates the
  *                     account automatically, as the system behaved originally.
  *
+ *   Exception: while home sample pickup is open (config/samplePickup.js), booking one may
+ *   create a customer account (role 'end_user', no permissions) for a new mobile number.
+ *
  *   This gate does NOT affect the authenticated profile phone-attach flow
  *   (`/api/auth/profile/phone/*`). A signed-in user with no phone yet can always
  *   verify one — that number is new to the system by definition.
@@ -37,4 +40,4 @@ const features = {
 console.log(`[features] OTP login ${features.otpLoginEnabled ? 'ENABLED (phone + WhatsApp OTP)' : 'DISABLED (Google-only, manual phone entry)'}`);
 console.log(`[features] Sign-in ${features.inviteOnlyLogin ? 'INVITE-ONLY (unregistered identities refused)' : 'OPEN (first sign-in auto-creates an account)'}`);
 
-module.exports = { features };
+module.exports = { features, parseBool };

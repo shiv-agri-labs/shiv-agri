@@ -1,0 +1,42 @@
+.lang {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  max-width: 360px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.lang__tab {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary-dark);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.lang__tab:hover { background: var(--rule); }
+.lang__tab:active { background: var(--rule); }
+
+.lang__tab--on,
+.lang__tab--on:hover { background: var(--primary); color: var(--surface); }
+
+.lang__tab:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .lang { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang__tab { transition: none; }
+}

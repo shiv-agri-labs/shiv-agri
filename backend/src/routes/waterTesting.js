@@ -7,7 +7,7 @@ const WaterSession = require('../models/WaterSession');
 const WaterSample = require('../models/WaterSample');
 const { addClassifications } = require('../utils/waterClassification');
 const { extractCellText } = require('../utils/excelCellText');
-const { authenticate, requirePermission } = require('../middleware/auth');
+const { authenticate, requirePermission, blockCustomers } = require('../middleware/auth');
 const farmReportLinker = require('../services/farmReportLinker');
 const logger = require('../utils/logger');
 const { stripServerManagedFields } = require('../utils/serverManagedFields');
@@ -43,8 +43,8 @@ const sortSamplesByNumber = (samples) => {
   });
 };
 
-// All routes require authentication
-router.use(authenticate);
+// All routes require a signed-in staff account
+router.use(authenticate, blockCustomers);
 
 // Get all sessions with their samples
 /**

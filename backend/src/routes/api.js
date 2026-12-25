@@ -13,6 +13,7 @@ const notificationRoutes = require('./notifications');
 const whatsappDeliveryRoutes = require('./whatsappDelivery');
 const reportDeliveryRoutes = require('./reportDelivery');
 const publicReportRoutes = require('./publicReports');
+const samplePickupRoutes = require('./samplePickups');
 
 router.get('/', (req, res) => {
   res.json({ message: 'Welcome to Shiv Agri API' });
@@ -59,6 +60,9 @@ router.use('/admin/whatsapp', whatsappDeliveryRoutes);
 
 // Lab report delivery to farmers (WhatsApp / email) + delivery audit dashboard
 router.use('/report-delivery', reportDeliveryRoutes);
+
+// Home sample pickup: booking, tracking, courier webhook and the staff screen
+router.use('/sample-pickups', samplePickupRoutes);
 
 // Unauthenticated, token-gated report links (WhatsApp button target) + app-link manifests
 router.use('/public', publicReportRoutes);

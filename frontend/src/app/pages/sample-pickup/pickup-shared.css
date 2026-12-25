@@ -1,0 +1,201 @@
+/* Tokens and parts shared by the customer pickup screens (booking, list, tracking).
+   Farm green palette and fonts follow design-system/shiv-agri-farm-management/MASTER.md. */
+
+:host {
+  --primary: #15803d;
+  --primary-dark: #166534;
+  --heading: #14532d;
+  --page: #f0fdf4;
+  --soft: #dcfce7;
+  --rule: #bbf7d0;
+  --surface: #ffffff;
+  --text: #374151;
+  --muted: #4b5563;
+  --field-border: #6b7280;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --notice: #78350f;
+  --notice-soft: #fef3c7;
+  --slip-border: #86b99a;
+  --soil-ink: #78350f;
+  --soil-soft: #fef3c7;
+  --water-ink: #075985;
+  --water-soft: #e0f2fe;
+  --font-display: 'Lora', 'Noto Sans Gujarati', Georgia, serif;
+  --font-body: 'Raleway', 'Noto Sans Gujarati', sans-serif;
+  display: block;
+}
+
+/* custom.css sets Roboto on every p and li */
+p,
+li { font-family: var(--font-body); }
+
+.sp-page {
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-variant-numeric: lining-nums;
+}
+
+.sp-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.sp-banner {
+  margin: 0;
+  padding: 10px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--notice);
+  background: var(--notice-soft);
+}
+
+.sp-banner + .sp-banner { border-top: 1px solid var(--surface); }
+
+.sp-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.sp-masthead__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
+.sp-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 56px;
+  margin-top: 28px;
+}
+
+.sp-columns__main { flex: 999 1 520px; min-width: min(100%, 280px); }
+.sp-columns__side { flex: 1 1 300px; min-width: 0; max-width: 420px; align-self: flex-start; }
+
+.sp-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--heading);
+  text-wrap: balance;
+}
+
+.sp-title:focus { outline: none; }
+
+.sp-subtitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--heading);
+}
+
+.sp-lead {
+  margin: 8px 0 0;
+  max-width: 56ch;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.sp-money { font-family: var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
+
+/* Gujarati vowel signs sit above and below the line */
+.sp-page[lang='gu'] .sp-title,
+.sp-page[lang='gu'] .sp-subtitle { line-height: 1.45; }
+
+/* Messages */
+
+.sp-error,
+.sp-notice {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.sp-error { font-weight: 600; color: var(--danger); background: var(--danger-soft); }
+.sp-notice { color: var(--primary-dark); background: var(--soft); }
+
+/* Buttons */
+
+.sp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sp-btn--primary,
+.sp-btn--primary:hover { color: var(--surface); background: var(--primary); border-color: var(--primary); }
+.sp-btn--primary:hover:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); text-decoration: none; }
+
+.sp-btn--plain { padding: 0 20px; font-weight: 600; color: var(--primary-dark); background: transparent; }
+.sp-btn--plain:hover:not(:disabled) { background: var(--soft); }
+.sp-btn--danger { color: var(--danger); }
+.sp-btn--danger:hover:not(:disabled) { background: var(--danger-soft); }
+
+.sp-btn--primary:active:not(:disabled) { background: var(--heading); border-color: var(--heading); }
+.sp-btn--plain:active:not(:disabled) { background: var(--rule); }
+
+.sp-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.sp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sp-link:hover { color: var(--primary-dark); }
+
+.sp-btn:focus-visible,
+.sp-link:focus-visible {
+  outline: 3px solid var(--heading);
+  outline-offset: 2px;
+}
+
+/* Loading and empty */
+
+.sp-state { padding: 48px 0; text-align: center; color: var(--muted); font-size: 16px; }
+.sp-state__icon { display: block; margin-bottom: 14px; font-size: 34px; color: var(--slip-border); }
+.sp-state p { margin: 0 0 18px; line-height: 1.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-btn { transition: none; }
+}

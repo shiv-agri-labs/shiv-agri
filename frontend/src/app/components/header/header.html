@@ -20,6 +20,16 @@
         <li class="nav-item">
           <a class="nav-link" routerLink="/contact"> Contact </a>
         </li>
+        <li class="nav-item" *ngIf="samplePickups.enabled()">
+          <a class="nav-link" routerLink="/sample-pickup">
+            <i class="fas fa-box"></i> Sample Pickup
+          </a>
+        </li>
+        <li class="nav-item" *ngIf="showMyPickups">
+          <a class="nav-link" routerLink="/my-pickups">
+            <i class="fas fa-truck"></i> My Pickups
+          </a>
+        </li>
         <li class="nav-item" *ngIf="isAuthenticated && hasLabTestingAccess">
           <a class="nav-link" routerLink="/lab-testing">
             <i class="fas fa-microscope"></i> Lab
@@ -35,7 +45,7 @@
             <i class="fas fa-file-invoice"></i> Managerial
           </a>
         </li>
-        <li class="nav-item admin-menu" *ngIf="isAuthenticated && (currentUser?.role === 'admin' || hasReportDeliveryAccess)">
+        <li class="nav-item admin-menu" *ngIf="isAuthenticated && (currentUser?.role === 'admin' || hasReportDeliveryAccess || hasSamplePickupAccess)">
           <a class="nav-link admin-menu-toggle"
              href="#"
              role="button"
@@ -53,6 +63,11 @@
             <li *ngIf="hasReportDeliveryAccess">
               <a class="nav-link" routerLink="/admin/report-delivery" (click)="closeAdminMenu()">
                 <i class="fas fa-paper-plane"></i> Report Delivery
+              </a>
+            </li>
+            <li *ngIf="hasSamplePickupAccess">
+              <a class="nav-link" routerLink="/admin/sample-pickups" (click)="closeAdminMenu()">
+                <i class="fas fa-truck"></i> Sample Pickups
               </a>
             </li>
             <li *ngIf="currentUser?.role === 'admin'">

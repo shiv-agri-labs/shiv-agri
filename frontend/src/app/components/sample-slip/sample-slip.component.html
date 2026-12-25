@@ -1,0 +1,41 @@
+<aside class="slip" [attr.aria-label]="t.slipLabel">
+  <div class="slip__hole" aria-hidden="true"></div>
+
+  <div class="slip__head">
+    <h2 class="slip__title">{{ t.slip }}</h2>
+    <span class="slip__no">{{ slipNo || t.draft }}</span>
+  </div>
+
+  @if (packets.length) {
+    <ul class="slip__packets" [attr.aria-label]="t.packets">
+      @for (packet of packets; track packet.label) {
+        <li class="slip__packet slip__packet--{{ packet.type }}">{{ packet.label }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="slip__empty">{{ t.slipEmpty }}</p>
+  }
+
+  <div class="slip__lines">
+    @for (item of items; track item.sampleType + item.testType) {
+      <div class="slip__line">
+        <span>{{ t.itemLabel(item) }} × {{ t.digits(item.quantity) }}</span>
+        <span class="slip__amount">{{ t.money(item.lineTotal) }}</span>
+      </div>
+    }
+    <div class="slip__line">
+      <span>{{ t.delivery }}</span>
+      <span class="slip__amount">
+        @if (delivery !== null) { {{ t.money(delivery) }} } @else { {{ t.pinNeeded }} }
+      </span>
+    </div>
+    <div class="slip__total">
+      <span>{{ totalLabel || t.total }}</span>
+      <span class="slip__total-value">{{ t.money(total) }}</span>
+    </div>
+  </div>
+
+  @if (addressText) {
+    <p class="slip__address"><strong>{{ name }}</strong><br />{{ addressText }}</p>
+  }
+</aside>

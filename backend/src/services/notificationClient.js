@@ -145,6 +145,20 @@ const sendWhatsAppOtpTemplate = async ({ to, code, requestId }) => {
   });
 };
 
+/**
+ * Any approved text-only template. Parameters fill {{1}}, {{2}}… in order.
+ * Resolves to `{ providerMessageId (wamid), requestId, ... }`.
+ */
+const sendWhatsAppTemplate = async ({ to, templateName, languageCode, bodyParameters, requestId }) =>
+  post('/whatsapp/template', {
+    to,
+    templateName,
+    languageCode,
+    bodyParameters: bodyParameters || [],
+    buttonOtpCode: null,
+    _client_request_id: requestId
+  });
+
 const sendWhatsAppText = async ({ to, message }) =>
   post('/whatsapp/text', { to, message });
 
@@ -278,6 +292,7 @@ module.exports = {
   sendOtp,
   sendWhatsAppOtpTemplate,
   sendHelloWorldTemplate,
+  sendWhatsAppTemplate,
   sendWhatsAppText,
   getWhatsAppDeliverySummary,
   getWhatsAppDeliveryMessages,

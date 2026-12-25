@@ -1,0 +1,44 @@
+.track-columns { margin-top: 12px; }
+
+.track-pack { margin-top: 26px; }
+.track-pack__list { display: grid; gap: 10px; margin: 12px 0 0; padding-left: 22px; font-size: 16px; line-height: 1.5; }
+
+.track-stages { margin: 28px 0 0; padding: 0; list-style: none; }
+
+.track-stage { position: relative; display: flex; gap: 14px; min-height: 52px; padding-bottom: 14px; }
+
+/* The line down to the next stage */
+.track-stage:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  left: 10px;
+  width: 2px;
+  background: var(--rule);
+}
+
+.track-stage--done:not(:last-child)::before { background: var(--primary); }
+
+.track-stage__mark {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  height: 22px;
+  border: 2px solid var(--field-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--surface);
+  font-size: 10px;
+}
+
+.track-stage--now .track-stage__mark { border-color: var(--primary); }
+.track-stage--done .track-stage__mark { border-color: var(--primary); background: var(--primary); }
+
+.track-stage__text { font-size: 16px; font-weight: 500; line-height: 22px; color: var(--muted); }
+.track-stage--done .track-stage__text { color: var(--heading); }
+.track-stage--now .track-stage__text { font-weight: 700; color: var(--heading); }
+.track-stage__time { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+
+.track-waybill { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }

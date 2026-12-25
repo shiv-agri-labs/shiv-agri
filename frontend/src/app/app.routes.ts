@@ -89,10 +89,15 @@ export const routes: Routes = [
   { path: 'admin/users', component: UserManagementComponent, canActivate: [authGuard, profileCompleteGuard] },
   { path: 'admin/whatsapp-delivery', component: WhatsappDeliveryComponent, canActivate: [authGuard, profileCompleteGuard] },
   { path: 'admin/report-delivery', component: ReportDeliveryComponent, canActivate: [authGuard, profileCompleteGuard] },
+  { path: 'admin/sample-pickups', loadComponent: () => import('./pages/admin/sample-pickups/sample-pickups.component').then((m) => m.SamplePickupsAdminComponent), canActivate: [authGuard, profileCompleteGuard] },
   // Public, token-gated lab report (target of the WhatsApp "View Report in App" button).
   // Also opened inside the native app via App Links / Universal Links. The matcher also accepts
   // /r/r/<token> and /r%2F<token>, which the WhatsApp URL button can produce.
   { matcher: reportLinkMatcher, component: ReportLinkComponent },
+  // Home sample pickup. Booking is public (sign-in happens inside it); the rest needs a session.
+  { path: 'sample-pickup', loadComponent: () => import('./pages/sample-pickup/sample-pickup.component').then((m) => m.SamplePickupComponent) },
+  { path: 'my-pickups', loadComponent: () => import('./pages/my-pickups/my-pickups.component').then((m) => m.MyPickupsComponent), canActivate: [authGuard] },
+  { path: 'my-pickups/:id', loadComponent: () => import('./pages/my-pickups/pickup-detail/pickup-detail.component').then((m) => m.PickupDetailComponent), canActivate: [authGuard] },
   { path: 'my-account', component: MyAccountComponent, canActivate: [authGuard, profileCompleteGuard] },
   { path: 'contact', component: ContactComponent },
   { path: 'privacy-policy', component: PrivacyPolicyComponent },

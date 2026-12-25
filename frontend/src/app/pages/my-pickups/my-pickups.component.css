@@ -1,0 +1,29 @@
+.mine-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+.mine-list { margin: 24px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--rule); }
+
+.mine-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  min-height: 72px;
+  padding: 14px 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.mine-row:hover { background: var(--soft); color: var(--text); text-decoration: none; }
+.mine-row:focus-visible { outline: 3px solid var(--heading); outline-offset: 2px; }
+
+.mine-row__main { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.mine-row__no { font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.3; color: var(--heading); }
+.mine-row__what { font-size: 15px; line-height: 1.45; color: var(--muted); }
+.mine-row__total { min-width: 76px; font-size: 17px; text-align: right; }
+.mine-row__go { font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mine-row { transition: none; }
+}

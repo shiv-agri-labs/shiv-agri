@@ -1,0 +1,8 @@
+<div class="lang" role="group" aria-label="ભાષા / Language">
+  @for (option of options; track option.key) {
+    <button type="button" class="lang__tab" [attr.lang]="option.key"
+            [class.lang__tab--on]="language.current() === option.key"
+            [attr.aria-pressed]="language.current() === option.key"
+            (click)="language.use(option.key)">{{ option.name }}</button>
+  }
+</div>

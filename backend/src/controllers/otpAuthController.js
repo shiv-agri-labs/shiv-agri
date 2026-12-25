@@ -16,9 +16,24 @@ const otpService = require('../services/otpService');
 const { deliverOtp, OTP_DELIVERY_MODE } = require('../services/otpDelivery');
 const { features } = require('../config/features');
 const { issueSession } = require('../utils/session');
+const samplePickupService = require('../services/samplePickup/samplePickupService');
 
 const DEFAULT_COUNTRY_CODE = process.env.DEFAULT_PHONE_COUNTRY_CODE || '+91';
 const DEFAULT_PHONE_ROLE = process.env.DEFAULT_PHONE_SIGNUP_ROLE || 'user';
+
+// Customers who sign up to book a home sample pickup. This role carries no permissions, so
+// such an account can reach its own pickups and nothing else.
+const PICKUP_CUSTOMER_ROLE = 'end_user';
+
+/**
+ * Invite-only login has one exception: a person booking a home sample pickup may create a
+ * customer account with an Indian mobile number, while that module is open for bookings.
+ */
+const isPickupSignup = (req, ccDigits, nationalDigits) =>
+  req.body.purpose === 'sample_pickup' &&
+  ccDigits === '91' &&
+  /^[6-9]\d{9}$/.test(nationalDigits) &&
+  samplePickupService.isAvailable();
 
 const normalizeDigits = (raw = '') => String(raw).replace(/\D/g, '');
 
@@ -78,7 +93,7 @@ const requestOtp = async (req, res) => {
     // Note this gate is on the LOGIN endpoint only. A signed-in user attaching
     // their first phone uses /api/auth/profile/phone/request-otp, which is
     // authenticated and deliberately unaffected.
-    if (features.inviteOnlyLogin) {
+    if (features.inviteOnlyLogin && !isPickupSignup(req, ccDigits, nationalDigits)) {
       const known = await User.findOne({
         $or: [
           { 'metadata.phoneNumberNormalized': normalizedKey },
@@ -147,7 +162,8 @@ const requestOtp = async (req, res) => {
  * Body: { phoneCountryCode, phoneNumber, otp }
  *
  * On success: returns JWT + user. Rejects unknown numbers — accounts are only
- * created by an admin, or by registering a farm against the number.
+ * created by an admin, by registering a farm against the number, or by booking a home
+ * sample pickup (`purpose: 'sample_pickup'`).
  */
 const verifyOtp = async (req, res) => {
   const requestId = crypto.randomUUID();
@@ -196,7 +212,8 @@ const verifyOtp = async (req, res) => {
     // Defence in depth: requestOtp already refuses unregistered numbers, so
     // reaching here without a user means the account was removed mid-flow (or
     // someone replayed a code).
-    if (!user && features.inviteOnlyLogin) {
+    const pickupSignup = !user && isPickupSignup(req, ccDigits, nationalDigits);
+    if (!user && features.inviteOnlyLogin && !pickupSignup) {
       console.warn(`[${requestId}] OTP verify refused — no account for ${e164}`);
       return res.status(403).json({
         error: 'This mobile number is not registered. Please contact Shiv Agri Consultancy to request access.',
@@ -205,11 +222,11 @@ const verifyOtp = async (req, res) => {
     }
 
     if (!user) {
-      // Open sign-up mode — original behaviour.
+      // Pickup customer, or open sign-up mode.
       isNewUser = true;
       user = new User({
         name: 'New User',
-        role: DEFAULT_PHONE_ROLE,
+        role: pickupSignup ? PICKUP_CUSTOMER_ROLE : DEFAULT_PHONE_ROLE,
         phoneVerified: true,
         phoneVerifiedAt: new Date(),
         lastLogin: new Date(),
