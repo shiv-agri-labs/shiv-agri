@@ -6,6 +6,7 @@ Guidance for AI coding agents working on Shiv Agri (farm management, soil/water/
 
 - `claude-skills/SKILLS.md`: project rules. They outrank every design skill below: no commits or pushes, no production access, no new docs or tests unless asked, no running or building the app unless asked.
 - `context.md`: domain and architecture. `graphify-out/GRAPH_REPORT.md`: map of the code.
+- `.agent/skills/server-migration/SKILL.md`: moving production to a new server, choosing an EC2 machine, checking AWS cost. Read it before any of those.
 
 ## Frontend facts that decide which tool fits
 
